@@ -23,7 +23,7 @@ This page says which models tbhb-dev runs and what each suits. Read it before pi
 
 ## Standing rulings
 
-- Planning and design run on Opus 5.5 or Fable 5.2 at medium effort, never on Sonnet.
+- Planning and design run on Opus 5.5, `gpt-6.2-astra` or Gemini 4 Carbon at medium effort, never on Sonnet. Fable runs only when the operator directs it.
 - Sonnet is the default model for Claude Code sessions and Claude subagents, and it stays their fallback.
 - Haiku is never the reviewer of record.
 - Codex is the default harness for peer agents. Reserve Claude for peer work Codex can't do, such as work that needs an operating-system sandbox.
@@ -31,10 +31,10 @@ This page says which models tbhb-dev runs and what each suits. Read it before pi
 - Codex uses `gpt-6.2-sol` for builds and everyday Codex reviews. Codex supplies the second model family for code review. The reviewer of record checks every finding.
 - Review depth follows the tier of the diff, as a starting point. Tier 0 covers changes limited to prose in the wiki, drafts, research, and spikes repos, and needs CI alone. Tier 0 excludes design PRs under `designs/` and decision records under `adrs/`. Tier 1 is most code, tests, refactors, and docs in code repos, and gets one fresh review run. Tier 2 is anything that deletes data or runs destructive commands, touches credentials, rulesets, or permissions, changes agent harness config, deploys, or changes the review and merge path, and gets two review runs. After a fix, one re-review covers the delta at any tier. The paths and content a diff touches set the tier. A reviewer may raise a tier, and nothing lowers it.
 - Pick the reviewer model by matching tier. Prefer a model of the same tier on a different provider from the build, using the Matching tiers table. When the build's provider is the last with capacity, use that provider's next tier up only for design and planning. For other work, wait or use a Sonnet-class model on another provider. The preceding pairing ruling gives the concrete pairs, and this ruling sets the general choice.
-- Opus-class models default only to design and planning, and to reviews of design and planning. The Opus class is Fable 5.2, Opus 5.5, `gpt-6.2-astra`, Gemini 4 Carbon, and Gemini 4 Neon. Every other launch (builds, code reviews, CI fixes, triage, checks) defaults to the Sonnet class or below. The Sonnet class is Sonnet 5.5, `gpt-6.2-sol` and Gemini 4 Hydrogen. Below it come `gpt-6.1-terra`, Haiku and `gpt-6-luna`. A recorded decision can state an exception. This rule supersedes the earlier trial of Codex builds and Opus reviews.
-- Opus 5.5 writes designs, and one Opus-class review run reviews each design PR, using Opus 5.5, Fable 5.2 or Codex `gpt-6.2-astra`. Codex uses `gpt-6.2-astra` for the fallback and hard tier 2 design reviews.
+- Opus-class models default only to design and planning, and to reviews of design and planning. The Opus class is Fable 5.2, Opus 5.5, `gpt-6.2-astra`, Gemini 4 Carbon, and Gemini 4 Neon. Every other launch (builds, code reviews, CI fixes, triage, checks) defaults to the Sonnet class or below. The Sonnet class is Sonnet 5.5, `gpt-6.2-sol` and Gemini 4 Hydrogen. Below it come `gpt-6.1-terra`, Haiku and `gpt-6-luna`. A recorded decision can state an exception. Fable 5.2 runs only on the operator's explicit direction. This rule supersedes the earlier trial of Codex builds and Opus reviews.
+- Opus 5.5 writes designs, and an Opus-class model reviews each design PR, using Opus 5.5, Codex `gpt-6.2-astra` or Gemini 4 Carbon. Codex uses `gpt-6.2-astra` for the fallback and hard tier 2 design reviews.
 - Antigravity runs top-level on the lab hosts. The lab hosts lack the credentials to push. The owner's session replays a run's commit on its own branch through its own gate, then reviews and commits it.
-- Planning and design work, in a session or a subagent, follows the planning ruling: the coordinating session runs on Fable 5.2, and every other planning or design session or subagent runs on Opus 5.5 or Fable 5.2. Every other Claude session and subagent runs on Sonnet, except the Haiku jobs in the Models table.
+- Planning and design work, in a session or a subagent, follows the planning ruling: the coordinating session and every other planning or design session or subagent runs on Opus 5.5, with Fable 5.2 only on the operator's explicit direction. Every other Claude session and subagent runs on Sonnet, except the Haiku jobs in the Models table.
 - The build rotation is Sonnet, Gemini 4 Hydrogen and Codex `gpt-6.2-sol`, with each review done by a different provider than the build. Hydrogen runs at high effort. Its Terminal-Bench 4.1 score is lower than Sonnet's (57.0% against 63.9%, vendor-reported), so a lost-run count per harness decides whether it keeps the slot.
 - Any API spend needs @tbhb's approval first.
 
@@ -42,11 +42,11 @@ This page says which models tbhb-dev runs and what each suits. Read it before pi
 
 | Job | Models and harnesses | Don't use |
 | --- | --- | --- |
-| Planning and design | Opus 5.5 or Fable 5.2 at medium effort. One Opus-class run (Opus 5.5, Fable 5.2 or `gpt-6.2-astra`) reviews a design PR | Sonnet or Haiku |
+| Planning and design | Opus 5.5, `gpt-6.2-astra` or Gemini 4 Carbon at medium effort. One Opus-class run (Opus 5.5, `gpt-6.2-astra` or Gemini 4 Carbon) reviews a design PR. Fable 5.2 only on the operator's explicit direction | Sonnet or Haiku |
 | Building | Sonnet-class models in rotation, namely Sonnet 5.5, Gemini 4 Hydrogen and Codex `gpt-6.2-sol`. Reserve Claude for builds Codex can't do, such as work that needs an operating-system sandbox. When Claude builds, it runs on Sonnet | Opus-class models for routine edits that a cheaper model handles |
 | Code review | A Sonnet-class model from a different provider than the build, namely Sonnet 5.5, Gemini 4 Hydrogen or Codex `gpt-6.2-sol`. A Claude review run on Sonnet replaces Codex when its provider filter refuses the code. The reviewer of record checks every finding and signs | Haiku as the reviewer of record |
 | Checks and scans without edits | Antigravity `gemini-4-hydrogen` once its window resets, with its results unverified. Until then, Codex or Sonnet. Sonnet for tracker checks against main. Haiku for log scans that a person or Sonnet confirms | Haiku alone on checks where a miss matters |
-| Coordination sessions | Claude Code on Fable 5.2 for the coordinating session. Planning and design sessions and subagents follow the planning row. Sonnet for every other Claude session and subagent. Codex and Antigravity are unverified for this job | Sonnet for planning or design inside the session |
+| Coordination sessions | Claude Code on Opus 5.5 for the coordinating session, with Fable 5.2 only on the operator's explicit direction. Planning and design sessions and subagents follow the planning row. Sonnet for every other Claude session and subagent. Codex and Antigravity are unverified for this job | Sonnet for planning or design inside the session |
 | First-pass triage | Haiku, and a person or Sonnet confirms its result. Antigravity `gemini-4-hydrogen` once its window resets, unverified | Haiku deciding whether a change is on main from commit subjects alone |
 
 ## Matching tiers
@@ -55,7 +55,7 @@ Use this table to find the matching reviewer on another provider. Treat a pairin
 
 | Claude tier | Codex | Antigravity | Support |
 | --- | --- | --- | --- |
-| Fable 5.2 | `gpt-6.2-astra` | `gemini-4-carbon`, Google's top tier | Unverified |
+| Fable 5.2, only on the operator's explicit direction | `gpt-6.2-astra` | `gemini-4-carbon`, Google's top tier | Unverified |
 | Opus 5.5 | `gpt-6.2-astra` for the fallback or a hard review, otherwise `gpt-6.2-sol` at high effort | `gemini-4-neon` or `gemini-4-carbon`. Neon sits between Carbon and Hydrogen | Unverified, though Neon's Artificial Analysis score of 62 is higher than the 59 for Opus 5.5 |
 | Sonnet | `gpt-6.2-sol` | `gemini-4-hydrogen`. `gemini-4-argon` is about Sonnet-class on the Artificial Analysis index | [OBSERVATIONS.md](OBSERVATIONS.md) records `gpt-6.1-sol` reviewing Claude's code with success, and Antigravity reviewing scorer and launcher code with mixed results. The `gpt-6.2-sol` and Hydrogen pairings are unverified |
 | Between Sonnet and Haiku | `gpt-6.1-terra` | None named | Unverified. Terra's own numbers are unverified |
@@ -71,7 +71,7 @@ Antigravity also offers Gemini 4 Carbon (low, medium, and high), Gemini 4 Neon a
 
 ## Routing by quota
 
-Pick the harness by its remaining weekly headroom. Send reviews, log scans, state checks, triage, and other checks without edits to the harness with the most headroom. Once its window resets, Antigravity takes that peer work on `gemini-4-hydrogen`. Builds rotate over Sonnet, Hydrogen and Codex `gpt-6.2-sol`, and a harness that's out leaves the rotation until its window resets. Every Claude subagent call states its model. That's Sonnet or Haiku, except for planning and design, which run on Opus 5.5 or Fable 5.2.
+Pick the harness by its remaining weekly headroom. Send reviews, log scans, state checks, triage, and other checks without edits to the harness with the most headroom. Once its window resets, Antigravity takes that peer work on `gemini-4-hydrogen`. Builds rotate over Sonnet, Hydrogen and Codex `gpt-6.2-sol`, and a harness that's out leaves the rotation until its window resets. Every Claude subagent call states its model. That's Sonnet or Haiku, except for planning and design, which run on Opus 5.5.
 
 ## Sources
 
