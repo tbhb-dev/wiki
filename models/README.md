@@ -35,6 +35,7 @@ This page says which models tbhb-dev runs and what each suits. Read it before pi
 - Opus 5.5 writes designs, and one Codex `gpt-6.2-sol` run at high effort reviews each design PR. Codex uses `gpt-6.2-astra` for the fallback and hard tier 2 reviews.
 - Antigravity runs top-level on the lab hosts. The lab hosts lack the credentials to push. The owner's session replays a run's commit on its own branch through its own gate, then reviews and commits it.
 - Planning and design work, in a session or a subagent, follows the planning ruling: the coordinating session runs on Fable 5.2, and every other planning or design session or subagent runs on Opus 5.5 or Fable 5.2. Every other Claude session and subagent runs on Sonnet, except the Haiku jobs in the Models table.
+- The build rotation is Sonnet, Gemini 4 Hydrogen and Codex `gpt-6.2-sol`, with each review done by a different provider than the build. Hydrogen runs at high effort. Its Terminal-Bench 4.1 score is lower than Sonnet's (57.0% against 63.9%, vendor-reported), so a lost-run count per harness decides whether it keeps the slot.
 - Any API spend needs @tbhb's approval first.
 
 ## Models
@@ -50,13 +51,15 @@ This page says which models tbhb-dev runs and what each suits. Read it before pi
 
 ## Matching tiers
 
-Use this table to find the matching reviewer on another provider. Treat a pairing as unverified unless the Support column cites an observation.
+Use this table to find the matching reviewer on another provider. Treat a pairing as unverified unless the Support column cites an observation. Tiers run from the top row down. Fable 5.2 ranks higher than Opus 5.5.
 
 | Claude tier | Codex | Antigravity | Support |
 | --- | --- | --- | --- |
-| Opus 5.5 or Fable 5.2 | `gpt-6.2-astra` for the fallback or a hard review, otherwise `gpt-6.2-sol` at high effort | `gemini-4-argon-high`, which draws down the Antigravity limit the way Fable draws down Claude's | Unverified |
-| Sonnet | `gpt-6.2-sol` | No match chosen. `gemini-4-hydrogen` is the cheaper Antigravity model | [OBSERVATIONS.md](OBSERVATIONS.md) records `gpt-6.1-sol` reviewing Claude's code with success, and Antigravity reviewing scorer and launcher code with mixed results. The `gpt-6.2-sol` pairing is unverified |
-| Haiku | None named | None named | Unverified |
+| Fable 5.2 | `gpt-6.2-astra` | `gemini-4-carbon`, Google's top tier | Unverified |
+| Opus 5.5 | `gpt-6.2-astra` for the fallback or a hard review, otherwise `gpt-6.2-sol` at high effort | `gemini-4-neon` or `gemini-4-carbon`. Neon sits between Carbon and Hydrogen | Unverified, though Neon's Artificial Analysis score of 62 is higher than the 59 for Opus 5.5 |
+| Sonnet | `gpt-6.2-sol` | `gemini-4-hydrogen`. `gemini-4-argon` is about Sonnet-class on the Artificial Analysis index | [OBSERVATIONS.md](OBSERVATIONS.md) records `gpt-6.1-sol` reviewing Claude's code with success, and Antigravity reviewing scorer and launcher code with mixed results. The `gpt-6.2-sol` and Hydrogen pairings are unverified |
+| Between Sonnet and Haiku | `gpt-6.1-terra` | None named | Unverified. Terra's own numbers are unverified |
+| Haiku | `gpt-6-luna` | None named | Unverified. Luna's own numbers are unverified |
 
 ## Reviewer in the trial
 
@@ -72,11 +75,21 @@ Antigravity keeps two quota pools, one for Gemini models and one for Claude and 
 
 Codex released two GPT-6.2 variants. It describes `gpt-6.2-astra` as a model for frontier work and `gpt-6.2-sol` as a model for everyday work. The [pricing page for Codex](https://developers.openai.com/codex/pricing) and other sources put `gpt-6.2-sol` at the same API price as `gpt-6.1-sol` and `gpt-6.2-astra` at four times that price. They also give `gpt-6.2-astra` far fewer local messages per 5-hour window than `gpt-6.2-sol`. These price and quota figures remain unverified.
 
-Antigravity also offers Gemini 4 Carbon (low, medium, and high), Gemini 4 Hydrogen (low through extra high), and two Orchestrator keys. They're available but untested, so their fit is unverified. Use `gemini-4-hydrogen` for Antigravity checks without edits until observations say otherwise.
+Antigravity also offers Gemini 4 Carbon (low, medium, and high), Gemini 4 Neon and Hydrogen (each low through extra high), Gemini 4 Argon, and Orchestrator keys. Carbon is Google's top tier, Neon sits between Carbon and Hydrogen, and Hydrogen is the core Antigravity model on all plans. Their fit is unverified. The per-tier quota multipliers for Antigravity are unverified. Use `gemini-4-hydrogen` for Antigravity checks without edits until observations say otherwise.
 
 ## Routing by quota
 
 Pick the harness by its remaining weekly headroom. Send reviews, log scans, state checks, triage, and other checks without edits to the harness with the most headroom. Once its window resets, Antigravity takes that peer work on `gemini-4-hydrogen`. Keep builds on Codex while it has headroom, and fall back to Sonnet when Codex is out. Every Claude subagent call states its model. That's Sonnet or Haiku, except for planning and design, which run on Opus 5.5 or Fable 5.2.
+
+## Sources
+
+- [Anthropic models overview](https://platform.claude.com/docs/en/about-claude/models/overview) for the Claude tiers.
+- [OpenAI model list](https://platform.openai.com/docs/models) for `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra` and `gpt-6-luna`.
+- Google's Antigravity posts on Carbon and Neon, found through [Google's model page](https://antigravity.google/docs/models), and its [Hydrogen post](https://antigravity.google/blog/gemini-4-hydrogen-in-google-antigravity/).
+- [Artificial Analysis leaderboard](https://artificialanalysis.ai/leaderboards/models) for the index scores. Neon scores 62, level with `gpt-6.2-astra` and higher than Opus 5.5 at 59. Hydrogen scores 54, near Sonnet 5.5 at 55 and `gpt-6.2-sol` at 57. Hydrogen costs $1.50 and $7.50 per million tokens, and Neon costs $3 and $15.
+- Terminal-Bench 4.1 for the terminal figures, where Hydrogen's 57.0% is vendor-reported.
+
+Unverified: the Antigravity per-tier quota multipliers, and every figure for Terra.
 
 ## Not yet decided
 
